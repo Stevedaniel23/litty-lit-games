@@ -1,0 +1,152 @@
+The Litty Lit Games
+https://cdn.brantsteele.com/extras/hungergames/01/logo.png
+
+
+District 1
+#FFFFFF 0 0
+
+Daniel
+Danny
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/daniel.png
+BW
+
+
+District 2
+#FFFFFF 0 0
+
+Amy
+Amy
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/amy.png
+BW
+
+
+District 3
+#FFFFFF 0 0
+
+Elisha
+Elisha
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/elisha.png
+BW
+
+
+District 4
+#FFFFFF 0 0
+
+Josh
+Josh
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/josh.png
+BW
+
+
+District 5
+#FFFFFF 0 0
+
+Aaron
+Aaron
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/aaron.png
+BW
+
+Abner
+Abner
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/abner.png
+BW
+
+
+District 6
+#FFFFFF 0 0
+
+Alwin
+Alwin
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/alwin.png
+BW
+
+
+District 7
+#FFFFFF 0 0
+
+Jacob
+Jacob
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/jacob.png
+BW
+
+Johanna
+Johanna
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/johanna.png
+BW
+
+
+District 8
+#FFFFFF 0 0
+
+Rachel
+Rachel
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/rachel.png
+BW
+
+Jemimah
+Jemimah
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/jemimah.png
+BW
+
+
+District 9
+#FFFFFF 0 0
+
+John
+John
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/john.png
+BW
+
+Rachel B
+Rachel B
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/rachelb.png
+BW
+
+
+District 10
+#FFFFFF 0 0
+
+Christopher
+Chris
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/christopher.png
+BW
+
+
+District 11
+#FFFFFF 0 0
+
+Abigail
+Abigail
+0
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/abigail.png
+BW
+
+
+District 12
+#FFFFFF 0 0
+
+Steve
+Steve
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/steve.png
+BW
+
+Derrick
+Derrick
+1
+https://raw.githubusercontent.com/Stevedaniel23/litty-lit-games/main/derrick.png
+BW

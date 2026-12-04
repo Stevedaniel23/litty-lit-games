@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Litty Lit Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Capitol broadcast — terse, ceremonial, a little ominous, fun underneath.
+   IDEA: the Gamemakers' control board: a reaping wall of faces, then a feed of the arena.
+   PICTURE: the 17 portraits themselves, large, turning grey as cannons fire.
+   COLOUR and TYPE: arena concrete with Capitol red; Cinzel for the Capitol's carved lettering, Inter for the feed.
+   LAYOUT: modest title, then the working screen; a sticky Proceed bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e5e1,#131415);--panel:light-dark(#f7f6f3,#1d1e20);--line:light-dark(#d3d0ca,#2e3033);--ink:light-dark(#17171a,#ecebe7);--mute:light-dark(#5e5b57,#a3a09a);--red:light-dark(#b0101d,#e5394a);--redsoft:light-dark(#f3d8d9,#3a1619)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(26px,4vw,38px);color:var(--red)}
+.sub{color:var(--mute);margin:.4em 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;min-width:160px}
+button:disabled{opacity:.45;cursor:default}
+.bar{position:fixed;inset:auto 0 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
+.bar .where{align-self:center;color:var(--mute);font-size:14px;margin-right:auto;max-width:40%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.dist{grid-column:1/-1;font:600 13px Inter;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:filter .6s}
+.card .b{padding:10px 12px 12px}
+.nm{font-weight:700;font-size:17px;line-height:1.2}.tt{color:var(--mute);font-size:13px}
+.odds{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:13px;color:var(--mute)}
+.odds b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px;margin-top:8px;color:var(--mute)}
+.meter{height:6px;align-self:center;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink)}
+.dead img{filter:grayscale(1) brightness(.7)}.dead .nm{text-decoration:line-through;text-decoration-color:var(--red)}
+.feed{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;max-width:860px}
+.feed li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.av{display:flex;flex:none}.av img{width:52px;height:52px;border-radius:8px;object-fit:cover;margin-right:-10px;border:2px solid var(--panel)}
+.av img:last-child{margin-right:0}.av img.x{filter:grayscale(1) brightness(.7);outline:2px solid var(--red);outline-offset:-2px}
+.feed li.kill{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.feed b{font-weight:700}.desc{font-style:italic;color:var(--mute);margin:.5em 0 0;max-width:70ch}
+.win{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:20px}
+.win img{width:min(320px,80vw);aspect-ratio:1;object-fit:cover;border-radius:16px;border:3px solid var(--red)}
+.win .big{font-family:Cinzel,serif;font-size:clamp(32px,6vw,52px);font-weight:800;line-height:1.05}
+table{border-collapse:collapse;width:100%;max-width:900px;margin-top:20px;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td img{width:40px;height:40px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px}
+.board{display:grid;gap:6px;max-width:760px;margin-top:16px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.row .t{height:14px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}.row .t i{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.row .t s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.6}
+details{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tune{overflow-x:auto}.tune table{margin:6px 0 12px;min-width:620px}
+.tune input{width:52px;font:16px Inter;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.status{display:flex;flex-direction:column;gap:22px;margin-top:20px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px 14px}
+.dg h3{font:800 18px Cinzel,Georgia,serif;margin:0 0 8px;text-align:center}
+.dg .pair{display:flex;justify-content:center;gap:10px}
+.st{width:110px;text-align:center;font-size:14px;line-height:1.3}
+.st img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:5px}
+.st.out img{filter:grayscale(1) brightness(.65)}
+.alive{color:light-dark(#1f7a1f,#7ee06a);font-weight:700}.gone{color:var(--red);font-weight:700}
+.voice{border-left:4px solid var(--red);padding:6px 0 6px 14px;margin:14px 0 0;max-width:70ch;font-family:Cinzel,Georgia,serif;font-weight:600;font-size:18px;line-height:1.35}
+.feed li.hide{display:none}
+.train{display:grid;gap:12px;margin-top:20px;max-width:900px}
+.train article{display:grid;grid-template-columns:76px minmax(0,1fr) 64px;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.train img{width:76px;height:76px;border-radius:8px;object-fit:cover}
+.score{font:800 34px Cinzel,Georgia,serif;text-align:center;color:var(--red)}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:20px;max-width:900px}
+.awards div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.awards span{display:block;font-size:13px;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lo{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute)}.lo .up{color:light-dark(#1f7a1f,#7ee06a)}.lo .dn{color:var(--red)}
+.iv{display:grid;gap:12px;margin-top:20px;max-width:900px;list-style:none;padding:0}
+.iv li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.iv li.hide{display:none}.iv img{width:76px;height:76px;border-radius:8px;object-fit:cover}
+.iv q{display:block;font-family:Cinzel,Georgia,serif;font-weight:600;font-size:18px;line-height:1.35;margin-top:2px}
+.speech{max-width:860px}.speech ol{padding-left:1.2em}.speech li{margin:.35em 0}
+.prompts{display:grid;gap:10px;margin-top:14px}.prompts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Cinzel,Georgia,serif;font-weight:600;font-size:18px}
+.pre{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;color:var(--mute);font-size:15px;font-style:italic}.pre b{color:var(--ink)}
+.spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:18px}
+.spg button{padding:0;border-radius:12px;overflow:hidden;text-align:center;background:var(--panel);min-height:0}
+.spg button img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.spg button span{display:block;padding:6px;font-weight:700}
+.spg button[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-4px}
+.spg button[aria-pressed=true] span{background:var(--red);color:#fff}
+.season{margin-top:26px}
+.code{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.code input{font:16px Inter;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:9em;text-transform:uppercase}
+.code b{font-family:Cinzel,Georgia,serif;font-size:20px;letter-spacing:.08em}
+.recap{width:100%;min-height:180px;font:15px/1.5 Inter;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-top:10px}
+@media(prefers-reduced-motion:reduce){.card img{transition:none}}
+@media(max-width:600px){.st{width:96px}.st img{width:96px;height:96px}.train article{grid-template-columns:56px minmax(0,1fr) 48px}.train img{width:56px;height:56px}.score{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bar .where{display:none}.row{grid-template-columns:84px minmax(0,1fr) 48px}table{font-size:13px}.av img{width:44px;height:44px}}
+</style></head><body>
+<main class="band" id="app"><h1>The Litty Lit Games</h1><p class="sub">Loading the arena…</p></main>
+<nav class="bar"><span class="where" id="where"></span><button id="newg">New Games</button><button id="back">Back</button><button class="go" id="go">Proceed</button></nav>
+<script>
+const EVENTS_TXT=__EVENTS__;
+const TRIBS=__TRIBS__;
+const DEFAULT_CAL=__CAL__;
+__ENGINE__
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EV=parseEvents(EVENTS_TXT), app=document.getElementById("app");
+const STATS=[["str","Strength"],["surv","Survival"],["smart","Smarts"],["stealth","Stealth"],["charm","Charm"],["aggr","Aggression"]];
+let base=JSON.parse(JSON.stringify(TRIBS.map(t=>({...t,img:undefined}))));
+let skill=0.5;try{const k=localStorage.getItem("llg-skill");if(k!==null)skill=+k}catch(e){} setSkill(skill);
+try{const saved=JSON.parse(localStorage.getItem("llg-stats")||"null"); if(saved) base.forEach(t=>{if(saved[t.id]) t.s=saved[t.id]})}catch(e){}
+const img=id=>TRIBS.find(t=>t.id===id).img;
+let odds=null, G, screens, idx;
+let reveal=true, sound=true, showOdds=false;
+try{reveal=localStorage.getItem("llg-reveal")!=="0";sound=localStorage.getItem("llg-sound")!=="0"}catch(e){}
+const VOICE={
+ bloodbath:["Ladies and gentlemen, welcome to the first annual Litty Lit Games!","Seventeen tributes. Twelve districts. One group chat. Let the Games begin!","Happy Hunger Games, and may the odds be ever in your favor."],
+ day:["The sun rises over the arena. Not everyone will see it set.","Sponsors are watching. Now is the time to impress.","A new day in the arena, and the Capitol is hungry for a show.","The tributes stir. Somewhere, someone is already hunting."],
+ night:["Darkness falls. The anthem plays and the faces of the fallen light the sky.","Night in the arena. Every snapped twig sounds like a threat.","The temperature drops. Alliances are tested in the dark."],
+ feast:["The Gamemakers have prepared a feast. Every tribute needs something on that table."],
+ arena:["The Gamemakers are bored. That is never good news.","Something is changing in the arena. Brace yourselves."],
+ endgame:["Only two remain. Panem holds its breath.","This is the moment the Capitol has waited for. Two tributes. One crown."],
+ late:["The arena is too quiet now. Every footstep matters.","Only a handful remain. The Gamemakers are pulling them together.","The Capitol is on its feet. This is the part they paid for.","Alliances are fraying. Everyone left is a threat."],
+ fallen:["The cannons have spoken.","A moment of silence for the fallen."],
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let AC=null;
+function boom(n){ if(!sound||!n) return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ for(let i=0;i<n;i++){const t0=AC.currentTime+0.25+i*1.1;
+  const len=AC.sampleRate*1.4, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+  for(let j=0;j<len;j++) d[j]=(Math.random()*2-1)*Math.pow(1-j/len,3);
+  const src=AC.createBufferSource(); src.buffer=buf; const f=AC.createBiquadFilter(); f.type="lowpass"; f.frequency.setValueAtTime(900,t0); f.frequency.exponentialRampToValueAtTime(60,t0+1.2);
+  const g=AC.createGain(); g.gain.setValueAtTime(1.4,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+1.4);
+  const o=AC.createOscillator(); o.frequency.setValueAtTime(90,t0); o.frequency.exponentialRampToValueAtTime(30,t0+0.8); const og=AC.createGain(); og.gain.setValueAtTime(0.9,t0); og.gain.exponentialRampToValueAtTime(0.001,t0+0.9);
+  src.connect(f).connect(g).connect(AC.destination); o.connect(og).connect(AC.destination); src.start(t0); o.start(t0); o.stop(t0+1)}
+ }catch(e){} }
+function liveOdds(n=700){
+  const R0=getRng(); setRng(Math.random); BAL.fast=true; const w={};G.T.forEach(t=>w[t.id]=0);
+  for(let i=0;i<n;i++){
+    const T=G.T.map(t=>({...t})), by=Object.fromEntries(T.map(t=>[t.id,t]));
+    const C={...G,T,rival:{...(G.rival||{})},sponsor:G.sponsor?{...G.sponsor}:null,al:{...(G.al||{})},alInfo:JSON.parse(JSON.stringify(G.alInfo||{})),met:{...(G.met||{})},used:new Set(G.used),log:new Array(G.log.length),deathsOrder:G.deathsOrder.map(d=>by[d.id]),pending:null,winners:[]};
+    let g=0; while(!C.over&&g++<300) step(C);
+    C.winners.forEach(x=>w[x.id]+=1/C.winners.length);
+  }
+  BAL.fast=false; setRng(R0); const o={};for(const k in w) o[k]=w[k]/n; return o;
+}
+let ambOn=false, MUS=null;
+function ambient(on){ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();
+  if(!on){ if(MUS){clearInterval(MUS.timer); MUS.out.gain.setTargetAtTime(0,AC.currentTime,0.4); const o=MUS.out; setTimeout(()=>{try{o.disconnect()}catch(e){}},2500); MUS=null} return }
+  if(MUS) return;
+  const out=AC.createGain(); out.gain.value=0; out.gain.setTargetAtTime(0.32,AC.currentTime,1.2); out.connect(AC.destination);
+  const verb=AC.createConvolver(); {const n=AC.sampleRate*2.5,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}verb.buffer=b}
+  const wet=AC.createGain(); wet.gain.value=0.35; verb.connect(wet).connect(out);
+  const bus=AC.createGain(); bus.connect(out); bus.connect(verb);
+  const hz=m=>440*Math.pow(2,(m-69)/12), BPM=70, beat=60/BPM;
+  const CH=[[50,53,57],[46,50,53],[53,57,60],[48,52,55],[50,53,57],[46,50,53],[43,46,50],[45,49,52]];
+  const MEL=[[74,2],[69,1],[72,1],[74,3],[77,1],[76,2],[72,2],[74,4],[77,2],[76,1],[74,1],[72,2],[70,2],[69,3],[72,1],[73,4]];
+  const pad=(notes,t,dur)=>{for(const m of notes){for(const det of [-6,6]){const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=hz(m);o.detune.value=det;
+      const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=700;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.035,t+1.2);g.gain.setValueAtTime(0.035,t+dur-0.6);g.gain.linearRampToValueAtTime(0,t+dur+0.4);
+      o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+dur+0.5)}}};
+  const bass=(m,t,dur)=>{const o=AC.createOscillator();o.type="triangle";o.frequency.value=hz(m-12);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.3);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(bus);o.start(t);o.stop(t+dur+0.1)};
+  const timp=(t,v)=>{const o=AC.createOscillator();o.type="sine";o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(48,t+0.5);const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+1.1);o.connect(g).connect(bus);o.start(t);o.stop(t+1.2)};
+  const snare=(t,v)=>{const n=Math.floor(AC.sampleRate*0.12),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=0.8;const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(bus);s.start(t)};
+  const horn=(m,t,dur)=>{const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=hz(m);const vib=AC.createOscillator();vib.frequency.value=5;const vg=AC.createGain();vg.gain.value=3;vib.connect(vg).connect(o.detune);
+    const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=1300;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.06,t+0.15);g.gain.setValueAtTime(0.055,t+dur*beat-0.15);g.gain.linearRampToValueAtTime(0,t+dur*beat+0.1);
+    o.connect(f).connect(g).connect(bus);o.start(t);vib.start(t);o.stop(t+dur*beat+0.2);vib.stop(t+dur*beat+0.2)};
+  let bar=0, next=AC.currentTime+0.3, cycle=0;
+  const tick=()=>{ while(next<AC.currentTime+1.5){ const i=bar%8, t=next;
+      pad(CH[i],t,4*beat); bass(CH[i][0],t,4*beat); timp(t,0.5); timp(t+2*beat,0.25);
+      if(cycle>0){ const pat=[1,0,.5,.6,1,0,.5,.3]; pat.forEach((v,k)=>{if(v) snare(t+k*beat/2,0.08*v)}) }
+      if(cycle%2===1){ let pos=0,acc=0; for(const [m,d] of MEL){ if(Math.floor(acc/4)===i) horn(m,t+(acc-i*4)*beat,d); acc+=d } }
+      bar++; if(bar%8===0) cycle++; next+=4*beat } };
+  tick(); MUS={timer:setInterval(tick,400),out}; window.__musOn=()=>!!MUS&&AC.currentTime;
+ }catch(e){} }
+const snap=()=>G.T.map(t=>({id:t.id,alive:t.alive,kills:Math.round(t.kills),ally:t.alive?alliesOf(G,t).map(x=>x.nick):[]}));
+const name=t=>`<b>${esc(t.nick)}</b>`;
+const pct=id=>(odds[id].win*100).toFixed(1);
+const line=l=>render(l.t,l.ps,s=>"\u0001"+s+"\u0002").split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==="\u0001"?`<b>${esc(x.slice(1,-1))}</b>`:esc(x)).join("");
+
+function computeOdds(done,n=2500){
+  const R0=getRng(); setRng(Math.random); BAL.h={}; BAL.fast=true; const w={},k={};base.forEach(t=>{w[t.id]=0;k[t.id]=0});
+  for(let i=0;i<n;i++){const g=simulateFull(base,EV);g.winners.forEach(x=>w[x.id]+=1/g.winners.length);g.T.forEach(t=>k[t.id]+=t.kills)}
+  BAL.fast=false; setRng(R0); odds={};base.forEach(t=>odds[t.id]={win:w[t.id]/n,kills:k[t.id]/n,n});
+  if(done) done();
+}
+function reaping(){
+  const byD={};base.forEach(t=>(byD[t.d]=byD[t.d]||[]).push(t));
+  const max=Math.max(...base.map(t=>odds[t.id].win));
+  const cards=Object.keys(byD).sort((a,b)=>a-b).map(d=>byD[d].map(t=>`
+   <article class="card"><img src="${img(t.id)}" alt="${esc(t.nick)}"><div class="b">
+   <div class="nm">${esc(t.nick)}</div><div class="tt">District ${t.d} · ${esc(t.title)}</div><div class="tt">Training score ${t.train}</div>
+   <div class="odds"><span>Win odds</span><b>${showOdds?pct(t.id)+"%":"?"}</b></div>
+   <div class="stats">${STATS.map(([k,l])=>`<span>${l}</span><span class="meter"><i style="width:${t.s[k]*10}%"></i></span>`).join("")}</div>
+   </div></article>`).join("")).join("");
+  const ranked=base.slice().sort((a,b)=>odds[b.id].win-odds[a.id].win);
+  const even=100/base.length;
+  return `<div class="top"><div><h1>The Litty Lit Games</h1><p class="sub">The Reaping · 17 tributes, 12 districts. Odds come from ${odds[base[0].id].n.toLocaleString()} simulated Games using each tribute's traits.</p></div></div>
+  <div class="opts"><button class="tog" id="todds" aria-pressed="${showOdds}">${showOdds?"Hide":"Reveal"} win odds</button><button class="tog" id="trev" aria-pressed="${reveal}">Reveal events one at a time</button><button class="tog" id="tsnd" aria-pressed="${sound}">Cannon sounds</button><button class="tog" id="tamb" aria-pressed="${ambOn}">Arena music</button></div>
+  <div class="code"><span>Game code <b>${gameCode}</b></span><input id="codein" maxlength="6" placeholder="Replay code" aria-label="Replay a game code"><button id="codego">Replay</button></div>
+  <p class="small">Same code, same traits, same slider and same sponsor picks replay the exact same Games.</p><div class="grid">${cards}</div>
+  ${showOdds?`<details><summary>Odds board: who the Capitol is betting on</summary>
+   <p class="small">Red bar = win chance from the simulations. The thin line marks ${even.toFixed(1)}%, what everyone would have if it were pure luck.</p>
+   <div class="board">${ranked.map(t=>`<div class="row"><span>${esc(t.nick)}</span><span class="t"><i style="width:${Math.min(100,odds[t.id].win/max*100)}%"></i><s style="left:${Math.min(100,even/100/max*100)}%"></s></span><span class="n" style="text-align:right">${pct(t.id)}%</span></div>`).join("")}</div>
+  </details>`:""}
+  <details><summary>How personality changes the odds</summary><p class="small">Every tribute appears once per phase, like the original simulator, but the dice are loaded:</p>
+   <ul class="small"><li><b>Who dies:</b> Survival, Stealth, Strength, Smarts and Charm (sponsor gifts) all lower a tribute's chance of drawing a deadly event.</li>
+   <li><b>Who kills:</b> Strength, Aggression and Smarts make a tribute more likely to be the killer when someone dies.</li>
+   <li><b>What they do:</b> Charm draws sponsor gifts, Aggression draws hunting and stalking, Smarts draws healing and traps, Stealth draws hiding, Survival draws fishing, fire and shelter.</li>
+   <li><b>Sponsors:</b> before each new day, the group picks one tribute to sponsor. They get a parachute and are much safer that day and night.</li>
+   <li><b>Rivalries:</b> tributes who survive a fight against each other become rivals, and the Games keep pulling them back together for a rematch.</li>
+   <li><b>Alliances:</b> nobody starts allied. Alliances form during the Games, always with a reason, and teamwork only happens between allies. Allies can betray each other, more often as the field shrinks. Married couple John and Rachel B never turn on each other. The four Careers get extra protection in the Bloodbath.</li>
+   <li><b>Story arc:</b> early deaths can be accidents, but as the field shrinks the Games turn into real fights, and killers favor their signature weapon. Every tribute also has personal moments that only they can get.</li>
+   <li><b>The Finale:</b> the last two always meet for a scripted showdown built from their traits, signature moves and who they have lost. If they are John and Rachel B, they first refuse to fight, and 75% of the time the Capitol crowns them both.</li></ul></details>
+  <details id="tunedet"><summary>Tune the traits</summary><div class="tune"><p><label for="skill"><b>How much traits matter:</b> <span id="skv">${Math.round(skill*100)}%</span></label><br><input id="skill" type="range" min="0" max="100" step="5" value="${Math.round(skill*100)}" style="width:min(420px,100%);accent-color:var(--red)"><br><span class="small">0% is pure luck like the original site. 50% is the default balance. 100% lets traits dominate.</span></p><table><thead><tr><th>Tribute</th>${STATS.map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>
+   ${base.map(t=>`<tr><td>${esc(t.nick)}</td>${STATS.map(([k])=>`<td><input type="number" min="1" max="10" inputmode="numeric" data-id="${t.id}" data-k="${k}" value="${t.s[k]}" aria-label="${esc(t.nick)} ${k}"></td>`).join("")}</tr>`).join("")}
+   </tbody></table><button id="reodds">Recalculate odds</button> <button id="reset">Reset traits</button><p class="small">Values from 1 to 10. Changes are kept on this device and apply to the next Games.</p></div></details>`;
+}
+function sponsorScreen(s){
+  const alive=G.T.filter(t=>t.alive);
+  return `<h2>Sponsors</h2><p class="voice">The sponsors are ready to send a parachute. Who gets it at sunrise?</p>
+  <p class="desc">Everyone votes, then tap one tribute. Their gift arrives at the start of Day ${G.day+1} and keeps them noticeably safer through that day and night. You can also skip.</p>
+  <div class="spg">${alive.map(t=>`<button data-sp="${t.id}" aria-pressed="${s.pick===t.id}"><img src="${img(t.id)}" alt=""><span>${esc(t.nick)}</span></button>`).join("")}</div>`;
+}
+function seasonLoad(){try{return JSON.parse(localStorage.getItem("llg-season")||"null")||{games:0,t:{}}}catch(e){return {games:0,t:{}}}}
+function seasonRecord(){
+  if(G.recorded) return; G.recorded=true; const S=seasonLoad(); S.games++;
+  for(const {t,place} of placements(G)){const r=S.t[t.id]=S.t[t.id]||{w:0,k:0,top3:0}; if(place===1)r.w+=G.winners.length>1?0.5:1; if(place<=3)r.top3++; r.k+=Math.round(t.kills)}
+  try{localStorage.setItem("llg-season",JSON.stringify(S))}catch(e){}
+}
+function seasonTable(){
+  const S=seasonLoad(); if(!S.games) return "";
+  const rows=base.map(t=>({t,r:S.t[t.id]||{w:0,k:0,top3:0}})).sort((a,b)=>b.r.w-a.r.w||b.r.top3-a.r.top3||b.r.k-a.r.k);
+  return `<div class="season"><h2>Season Standings</h2><p class="desc">${S.games} Game${S.games>1?"s":""} played on this device.</p><table class="stack"><thead><tr><th>Rank</th><th>Tribute</th><th>Wins</th><th>Top 3</th><th>Kills</th></tr></thead><tbody>
+  ${rows.map(({t,r},i)=>`<tr><td class="n">${i+1}</td><td><img src="${img(t.id)}" alt="">${esc(t.nick)}</td><td class="n">${r.w}</td><td class="n">${r.top3}</td><td class="n">${r.k}</td></tr>`).join("")}</tbody></table>
+  <p><button id="sreset">Reset season</button></p></div>`;
+}
+function recapText(){
+  const P=placements(G), W=G.winners.map(t=>t.nick).join(" & ");
+  const first=G.deathsOrder[0], mk=G.T.slice().sort((a,b)=>b.kills-a.kills)[0];
+  const fin=G.log.find(s=>s&&s.title==="The Finale"); const plainLine=l=>render(l.t,l.ps,x=>x);
+  return [`THE LITTY LIT GAMES (code ${gameCode})`,`Victor: ${W} after ${G.day} day${G.day>1?"s":""}`,"",
+   ...P.map(({t,place})=>`${place}. ${t.nick} (D${t.d})${Math.round(t.kills)?`, ${Math.round(t.kills)} kill${Math.round(t.kills)>1?"s":""}`:""}`),"",
+   first&&first.cause?`First blood: ${plainLine(first.cause)}`:"", mk&&mk.kills>=1?`Most kills: ${mk.nick} (${Math.round(mk.kills)})`:"",
+   fin?`Final blow: ${plainLine(fin.lines[fin.lines.length-1])}`:"", "", "May the odds be ever in your favor."].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
+}
+function trainingScreen(){
+  const r=base.slice().sort((a,b)=>b.train-a.train);
+  return `<h2>Training Scores</h2><p class="voice">Each tribute had fifteen minutes alone with the Gamemakers. Here is how they did, from 1 to 12.</p>
+  <div class="train">${r.map(t=>`<article><img src="${img(t.id)}" alt=""><div><b>${esc(t.nick)}</b> <span class="small">District ${t.d}</span><div>${esc(t.session||"")}</div></div><div class="score">${t.train}</div></article>`).join("")}</div>`;
+}
+function oddsTag(id,s){const now=s.live[id]*100, prev=(s.prevLive?s.prevLive[id]:odds[id].win)*100, d=now-prev;
+  return `<div class="lo">${now.toFixed(1)}% <span class="${d>=0.05?"up":d<=-0.05?"dn":""}">${d>=0.05?"▲":d<=-0.05?"▼":"·"}${Math.abs(d).toFixed(1)}</span></div>`}
+function interviewScreen(s){const shown=s.rev==null?base.length:s.rev;
+  return `<h2>Tribute Interviews</h2><p class="voice">Before the Games, every tribute gets one question in front of all of Panem. Answer it live.</p>
+  <ul class="iv">${s.order.map((id,i)=>{const t=base.find(x=>x.id===id);return `<li class="${i>=shown?"hide":""}"><img src="${img(t.id)}" alt=""><div><b>${esc(t.nick)}</b> <span class="small">District ${t.d} · ${esc(t.title)}</span><q>${esc(t.q||"")}</q></div></li>`}).join("")}</ul>`}
+function speechScreen(){
+  const W=G.winners, names=W.map(t=>esc(t.nick)).join(" & ");
+  const hl=[]; for(const sc of G.log){ if(!sc||!sc.lines) continue; for(const l of sc.lines){ if(l.ps.some(p=>W.some(w=>w.id===p.id))&&(l.dead.length||/sponsor|parachute/i.test(l.t))) hl.push(`<li><span class="small">${esc(sc.title)}:</span> ${line(l)}</li>`) } }
+  const victims=G.T.filter(t=>t.cause&&W.some(w=>t.cause.ps.some(p=>p.id===w.id)&&!t.cause.ps.every(p=>p.id===t.id))&&!W.includes(t));
+  return `<h2>Victor's Speech</h2><div class="speech"><p class="voice">Ladies and gentlemen of Panem, your victor${W.length>1?"s":""}: ${names}. The floor is yours.</p>
+  <p class="desc">${names} survived ${G.day} day${G.day>1?"s":""} in the arena${W.length===1?` from District ${W[0].d}, starting at ${pct(W[0].id)}% odds`:""}.</p>
+  ${hl.length?`<h3>The road to victory</h3><ol>${hl.slice(0,8).join("")}</ol>`:"<p>A spotless run: no kills, no gifts, just survival.</p>"}
+  <div class="prompts"><div>Who was your toughest opponent?</div><div>Any words for ${victims.length?victims.map(v=>esc(v.nick)).join(", "):"the fallen"}?</div><div>What will you do with your victor's house in the Village?</div><div>Thank your sponsors.</div></div></div>`}
+function statusScreen(s){
+  const byD={};base.forEach(t=>(byD[t.d]=byD[t.d]||[]).push(t));
+  const S=Object.fromEntries(s.snap.map(x=>[x.id,x]));
+  const left=s.snap.filter(x=>x.alive).length;
+  const fav=s.live?Object.entries(s.live).sort((a,b)=>b[1]-a[1])[0]:null, fv=fav&&base.find(x=>x.id===fav[0]);
+  return `<h2>Status</h2><p class="desc">${left} tribute${left===1?"":"s"} remain.${fv&&left>1?` Live odds from 700 simulations of the rest of the Games. The Capitol's new favorite: <b>${esc(fv.nick)}</b> at ${(fav[1]*100).toFixed(1)}%.`:""}</p><div class="dgrid status">${Object.keys(byD).sort((a,b)=>a-b).map(d=>`<div class="dg"><h3>District ${d}</h3><div class="pair">${byD[d].map(t=>{const x=S[t.id];return `<div class="st ${x.alive?"":"out"}"><img src="${img(t.id)}" alt=""><b>${esc(t.nick)}</b><br><span class="${x.alive?"alive":"gone"}">${x.alive?"Alive":"Deceased"}</span>${x.kills?`<br>${x.kills} Kill${x.kills>1?"s":""}`:""}${x.alive&&s.live?oddsTag(t.id,s):""}${x.alive&&x.ally&&x.ally.length?`<div class="lo">Allied with ${x.ally.map(esc).join(", ")}</div>`:""}</div>`}).join("")}</div></div>`).join("")}</div>`;
+}
+function awards(){
+  const out=[], P=placements(G);
+  const first=G.deathsOrder[0];
+  if(first&&first.cause){out.push(["First Blood",line(first.cause)])}
+  const mk=G.T.slice().sort((a,b)=>b.kills-a.kills)[0]; if(mk&&mk.kills>=1) out.push(["Most Kills",`<b>${esc(mk.nick)}</b> with ${Math.round(mk.kills)}`]);
+  const sp={};for(const s of G.log) if(s&&s.lines) for(const l of s.lines) if(/sponsor|parachute/i.test(l.t)) sp[l.ps[0].id]=(sp[l.ps[0].id]||0)+1;
+  const top=Object.entries(sp).sort((a,b)=>b[1]-a[1])[0]; if(top){const t=base.find(x=>x.id===top[0]);out.push(["Sponsor Favorite",`<b>${esc(t.nick)}</b>, ${top[1]} gift${top[1]>1?"s":""}`])}
+  const w=G.winners[0]; if(w) out.push(["Pre-Games Odds",`<b>${esc(w.nick)}</b> won at ${pct(w.id)}%${odds[w.id].win<.06?", a true underdog":odds[w.id].win>.09?", a Capitol favorite":""}`]);
+  const fav=base.slice().sort((a,b)=>odds[b.id].win-odds[a.id].win)[0], fp=P.find(x=>x.t.id===fav.id); if(fp&&fp.place>1) out.push(["Biggest Upset",`Favorite <b>${esc(fav.nick)}</b> finished ${fp.place}${["th","st","nd","rd"][fp.place%10>3||[11,12,13].includes(fp.place%100)?0:fp.place%10]||"th"}`]);
+  return `<div class="awards">${out.map(([a,b])=>`<div><span>${a}</span>${b}</div>`).join("")}</div>`;
+}
+const stepsOf=s=>s.lines.reduce((a,l)=>a+(l.pre?l.pre.length:0)+1,0);
+function phaseScreen(s){
+  let left=s.rev==null?Infinity:s.rev;
+  const items=s.lines.map(l=>{const n=(l.pre?l.pre.length:0)+1, k=Math.min(n,left); left-=k; if(k<=0) return "";
+    const full=k===n, pre=l.pre?l.pre.slice(0,full?l.pre.length:k):[];
+    return `<li class="${full&&l.dead.length?"kill":""}"><span class="av">${(l.show||l.ps).map(p=>`<img class="${full&&l.dead.includes(p.id)?"x":""}" src="${img(p.id)}" alt="">`).join("")}</span><span>${pre.length?`<span class="pre">${pre.map(x=>`<span>${line(x)}</span>`).join("")}</span>`:""}${full?line(l):""}</span></li>`}).join("");
+  return `<h2>${esc(s.title)}</h2>${s.voice?`<p class="voice">${esc(s.voice)}</p>`:""}${s.desc?`<p class="desc">${esc(s.desc)}</p>`:""}<ul class="feed">${items}</ul>`;
+}
+function fallenScreen(s){
+  const n=s.dead.length;
+  return `<h2>Fallen Tributes</h2>${n?`<p class="voice">${esc(s.voice||"")}</p>`:""}<p class="desc">${n?`${n} cannon shot${n>1?"s":""} can be heard in the distance.`:"No cannons fire. Everyone made it through."}</p>
+  <div class="grid">${s.dead.map(t=>`<article class="card dead"><img src="${img(t.id)}" alt="${esc(t.nick)}"><div class="b"><div class="nm">${esc(t.nick)}</div><div class="tt">District ${t.d}</div></div></article>`).join("")}</div>`;
+}
+function winnerScreen(){
+  const w=G.winners;
+  return `<h2>The Winner</h2><div class="win">${w.map(t=>`<img src="${img(t.id)}" alt="${esc(t.nick)}">`).join("")}<div><div class="big">${w.map(t=>esc(t.nick)).join(" & ")}</div><p class="sub">${w.length>1?"Co-victors of":"Victor of"} the Litty Lit Games · District ${[...new Set(w.map(t=>t.d))].join(" & ")}</p>
+  <p class="sub">${w.map(t=>`${esc(t.nick)}: ${Math.round(t.kills)} kill${Math.round(t.kills)===1?"":"s"}, pre-Games odds ${pct(t.id)}%`).join("<br>")}</p></div></div>`;
+}
+function placeScreen(){
+  const P=placements(G);
+  seasonRecord();
+  return `<h2>Placements</h2><p class="desc">The Games lasted ${G.day} day${G.day>1?"s":""}. Game code <b>${gameCode}</b>.</p>${awards()}
+  <p><button id="copyrecap">Copy recap for the group chat</button></p><textarea class="recap" id="recapbox" readonly hidden></textarea><table class="stack"><thead><tr><th>Place</th><th>Tribute</th><th>Kills</th><th>Odds</th><th>Fate</th></tr></thead><tbody>
+  ${P.map(({t,place})=>`<tr><td class="n">${place}</td><td><img src="${img(t.id)}" alt="">${esc(t.nick)} <span class="small">D${t.d}</span></td><td class="n">${Math.round(t.kills)}</td><td class="n">${pct(t.id)}%</td><td>${t.cause?line(t.cause):"<b>Victor</b>"}</td></tr>`).join("")}</tbody></table>${seasonTable()}`;
+}
+function draw(){
+  const s=screens[idx]; let h;
+  if(s.type==="reaping") h=reaping(); else if(s.type==="sponsor") h=sponsorScreen(s); else if(s.type==="training") h=trainingScreen(); else if(s.type==="status") h=statusScreen(s); else if(s.type==="interviews") h=interviewScreen(s); else if(s.type==="speech") h=speechScreen(); else if(s.type==="phase") h=phaseScreen(s); else if(s.type==="fallen") h=fallenScreen(s); else if(s.type==="winner") h=winnerScreen(); else h=placeScreen();
+  app.innerHTML=h; if(!s.keep) window.scrollTo({top:0}); s.keep=false;
+  document.getElementById("back").disabled=idx===0;
+  const end=s.type==="placements";
+  const go=document.getElementById("go"), total=s.type==="interviews"?s.order.length:s.lines?stepsOf(s):0, pend=(s.type==="phase"||s.type==="interviews")&&s.rev!=null&&s.rev<total;
+  go.textContent=idx===0?"Begin the Games":end?"Run it back":pend?`Next (${s.rev}/${total})`:"Proceed";
+  const alive=G.T.filter(t=>t.alive).length;
+  const lbl={sponsor:"Sponsors",reaping:"The Reaping",training:"Training Scores",interviews:"Tribute Interviews",speech:"Victor's Speech",status:"Status",winner:"The Winner",placements:"Placements"}[s.type]||s.title;
+  document.getElementById("where").textContent=s.snap&&(s.type==="status"||s.type==="fallen")?`${lbl} · ${s.snap.filter(x=>x.alive).length} alive`:lbl;
+  if(s.type==="reaping") bindTune();
+  if(s.type==="sponsor") app.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{s.pick=s.pick===b.dataset.sp?null:b.dataset.sp;s.keep=true;draw()});
+  if(s.type==="placements"){const cb=document.getElementById("copyrecap"), box=document.getElementById("recapbox");
+    cb.onclick=()=>{const txt=recapText(); box.value=txt; box.hidden=false; const ok=()=>{cb.textContent="Copied!"}; try{navigator.clipboard.writeText(txt).then(ok,()=>{box.select();cb.textContent="Select the text below and copy it"})}catch(e){box.select();cb.textContent="Select the text below and copy it"}};
+    const sr=document.getElementById("sreset"); if(sr) sr.onclick=()=>{try{localStorage.removeItem("llg-season")}catch(e){} G.recorded=true; s.keep=true; draw()}}
+}
+const CODEABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newCode=()=>Array.from({length:6},()=>CODEABC[Math.floor(Math.random()*CODEABC.length)]).join("");
+const codeSeed=c=>{let h=2166136261;for(const ch of c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+let gameCode="";
+function start(code){gameCode=(typeof code==="string"&&code)||newCode(); setRng(seeded(codeSeed(gameCode))); G=newGame(base,EV);G.lastFallen=0;screens=[{type:"reaping"}];idx=0;draw()}
+function next(){
+  const cur=screens[idx];
+  const tot=cur.type==="interviews"?cur.order.length:cur.lines?stepsOf(cur):0;
+  if((cur.type==="phase"||cur.type==="interviews")&&cur.rev!=null&&cur.rev<tot){cur.rev++;cur.keep=true;draw();const lis=app.querySelectorAll(".feed li, .iv li"), li=lis[lis.length-1];if(li)li.scrollIntoView({block:"nearest",behavior:"smooth"});return}
+  if(idx<screens.length-1){idx++;return draw()}
+  const last=screens[screens.length-1];
+  if(last.type==="placements") return start();
+  if(last.type==="sponsor"&&!last.applied){last.applied=true; G.sponsor=last.pick?{id:last.pick,day:G.day+1}:null}
+  if(G.over&&!G.pending&&last.type!=="fallen"){ screens.push(last.type==="winner"?{type:"speech"}:last.type==="speech"?{type:"placements"}:{type:"winner"}) }
+  else if(last.type==="reaping") screens.push({type:"training"});
+  else if(last.type==="training") screens.push({type:"interviews",order:base.map(t=>t.id).sort(()=>Math.random()-.5),rev:reveal?1:null});
+  else if(last.type==="status"&&!G.over&&G.queue==="day"&&G.T.filter(t=>t.alive).length>2&&!last.spDone){ last.spDone=true; screens.push({type:"sponsor",pick:null}) }
+  else if(last.type==="fallen"){ const prev=[...screens].reverse().find(x=>x.type==="status"); const live=G.over?null:liveOdds(); screens.push({type:"status",snap:snap(),live,prevLive:prev&&prev.live}) }
+  else { const s=step(G); if(!s) screens.push({type:"winner"}); else {
+      if(s.type==="phase"){ const nAlive=G.T.filter(t=>t.alive||s.lines.some(l=>l.dead.includes(t.id))).length;
+      let k=/Bloodbath/.test(s.title)?"bloodbath":/Night/.test(s.title)?"night":/Feast/.test(s.title)?"feast":/Arena/.test(s.title)?"arena":/Endgame|Finale/.test(s.title)?"endgame":"day";
+      if((k==="day"||k==="night")&&nAlive<=5) k="late"; s.voice=pick(VOICE[k]); if(reveal) s.rev=1; s.snap=snap() }
+      if(s.type==="fallen"){ s.voice=pick(VOICE.fallen); s.snap=snap(); s.boom=true }
+      screens.push(s) } }
+  idx++; draw();
+  const ns=screens[idx]; if(ns.boom){ns.boom=false;boom(ns.dead.length)}
+}
+function bindTune(){
+  app.querySelectorAll(".tune input[data-id]").forEach(inp=>inp.addEventListener("change",()=>{
+    const t=base.find(x=>x.id===inp.dataset.id); t.s[inp.dataset.k]=Math.max(1,Math.min(10,Math.round(+inp.value||1))); inp.value=t.s[inp.dataset.k];
+    try{localStorage.setItem("llg-stats",JSON.stringify(Object.fromEntries(base.map(x=>[x.id,x.s]))))}catch(e){}
+  }));
+  const to=document.getElementById("todds"); if(to) to.onclick=()=>{showOdds=!showOdds; screens[0].keep=true; draw()};
+  const tr=document.getElementById("trev"); if(tr) tr.onclick=()=>{reveal=!reveal;tr.setAttribute("aria-pressed",reveal);try{localStorage.setItem("llg-reveal",reveal?"1":"0")}catch(e){}};
+  const ts=document.getElementById("tsnd"); if(ts) ts.onclick=()=>{sound=!sound;ts.setAttribute("aria-pressed",sound);try{localStorage.setItem("llg-sound",sound?"1":"0")}catch(e){} if(sound) boom(1)};
+  const sk=document.getElementById("skill"); if(sk){sk.oninput=()=>{document.getElementById("skv").textContent=sk.value+"%"}; sk.onchange=()=>{skill=sk.value/100;setSkill(skill);try{localStorage.setItem("llg-skill",String(skill))}catch(e){} computeOdds(()=>{start();document.getElementById("tunedet").open=true})}}
+  const ta=document.getElementById("tamb"); if(ta) ta.onclick=()=>{ambOn=!ambOn; ta.setAttribute("aria-pressed",ambOn); ambient(ambOn)};
+  const cg=document.getElementById("codego"); if(cg) cg.onclick=()=>{const v=(document.getElementById("codein").value||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(v.length>=4) start(v)};
+  const re=document.getElementById("reodds"); if(re) re.onclick=()=>{re.textContent="Simulating…";setTimeout(()=>computeOdds(start),30)};
+  const rs=document.getElementById("reset"); if(rs) rs.onclick=()=>{try{localStorage.removeItem("llg-stats")}catch(e){} base=JSON.parse(JSON.stringify(TRIBS.map(t=>({...t,img:undefined}))));computeOdds(start)};
+}
+document.getElementById("go").onclick=next;
+document.getElementById("back").onclick=()=>{if(idx>0){idx--;draw()}};
+document.getElementById("newg").onclick=()=>start();
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft"&&idx>0){idx--;draw()}});
+setTimeout(()=>computeOdds(start),20);
+}
+</script></body></html>
